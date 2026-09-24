@@ -1,0 +1,61 @@
+# Official public sources for the document base.
+# Only this list is versioned; downloaded files go to data/raw/ (git-ignored).
+#
+# fatf-gafi.org blocks scripted downloads (HTTP 403, bot protection). For those
+# entries, download_docs.py prints the URL and expects you to save the file
+# manually as data/raw/<doc_id>.<format>. EU texts are fetched through the
+# Publications Office CELLAR API (content negotiation), which allows
+# programmatic access.
+
+documents:
+  - doc_id: fatf-va-redflags-2020
+    title: "FATF - Virtual Assets Red Flag Indicators of Money Laundering and Terrorist Financing (September 2020)"
+    publisher: FATF
+    format: pdf
+    url: https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Virtual-Assets-Red-Flag-Indicators.pdf
+    landing_page: https://www.fatf-gafi.org/en/publications/Methodsandtrends/Virtual-assets-red-flag-indicators.html
+
+  - doc_id: fatf-va-rba-2021
+    title: "FATF - Updated Guidance for a Risk-Based Approach to Virtual Assets and VASPs (October 2021)"
+    publisher: FATF
+    format: pdf
+    url: https://www.fatf-gafi.org/content/dam/fatf/documents/recommendations/Updated-Guidance-VA-VASP.pdf
+    landing_page: https://www.fatf-gafi.org/en/publications/Fatfrecommendations/Guidance-rba-virtual-assets-2021.html
+
+  - doc_id: fatf-pml-2018
+    title: "FATF - Professional Money Laundering (July 2018)"
+    publisher: FATF
+    format: pdf
+    url: https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Professional-Money-Laundering.pdf
+    landing_page: https://www.fatf-gafi.org/en/publications/Methodsandtrends/Professional-money-laundering.html
+
+  - doc_id: fatf-va-update-2025
+    title: "FATF - Targeted Update on Implementation of the FATF Standards on Virtual Assets and VASPs (June 2025)"
+    publisher: FATF
+    format: pdf
+    url: https://www.fatf-gafi.org/content/dam/fatf-gafi/recommendations/2025-Targeted-Upate-VA-VASPs.pdf.coredownload.pdf
+    landing_page: https://www.fatf-gafi.org/en/publications/Fatfrecommendations/targeted-update-virtual-assets-vasps-2025.html
+
+  - doc_id: eu-amld-2015-849
+    title: "Directive (EU) 2015/849 (AMLD4, consolidated version of 30.12.2024)"
+    publisher: EUR-Lex
+    format: html
+    celex: 02015L0849-20241230
+    url: http://publications.europa.eu/resource/celex/02015L0849-20241230
+    landing_page: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02015L0849-20241230
+
+  - doc_id: eu-amlr-2024-1624
+    title: "Regulation (EU) 2024/1624 (AMLR) on the prevention of the use of the financial system for ML/TF"
+    publisher: EUR-Lex
+    format: html
+    celex: 32024R1624
+    url: http://publications.europa.eu/resource/celex/32024R1624
+    landing_page: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1624
+
+  - doc_id: eu-tfr-2023-1113
+    title: "Regulation (EU) 2023/1113 on information accompanying transfers of funds and certain crypto-assets"
+    publisher: EUR-Lex
+    format: html
+    celex: 32023R1113
+    url: http://publications.europa.eu/resource/celex/32023R1113
+    landing_page: https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1113
