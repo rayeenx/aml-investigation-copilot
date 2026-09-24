@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.rag.answer import answer_question, extract_citations
+from src.rag.answer import answer_question, extract_citations, malformed_citations, normalize_citations
 from src.rag.retriever import HybridRetriever
 from tests.conftest import FakeEncoder, OverlapReranker
 
@@ -42,6 +42,35 @@ def test_hallucinated_citation_is_flagged(retriever):
     assert res.invalid_citations == ["d:art99:1"]
 
 
+def test_typographic_hyphens_are_normalised():
+    # Real gpt-oss output: non-breaking hyphens U+2011 inside the id
+    text = "Claim [eu‑tfr‑2023‑1113:art14:3]; other [eu-amlr-2024-1624 : art40 : 1]."
+    assert extract_citations(text) == ["eu-tfr-2023-1113:art14:3", "eu-amlr-2024-1624:art40:1"]
+    assert "[eu-tfr-2023-1113:art14:3]" in normalize_citations(text)
+
+
+def test_malformed_citation_is_flagged_not_ignored(retriever):
+    llm = ScriptedLLM("Peeling chains move funds [d:art3:1]. Another claim [source: Article 3].")
+    res = answer_question("peeling chain addresses", retriever, llm)
+    assert res.cited_ids == ["d:art3:1"]
+    assert res.invalid_citations == ["[source:Article3]"]
+    assert malformed_citations("No citation attempt here (a) [1].") == []
+
+
+def test_answer_text_uses_canonical_ids(retriever):
+    res = answer_question("peeling chain", retriever, ScriptedLLM("Fact [d‑art3:1]... Fact [d:art3:1]."))
+    assert "[d:art3:1]" in res.answer and "‑" not in res.answer
+
+
 def test_insufficient_sources(retriever):
     res = answer_question("peeling chain", retriever, ScriptedLLM("INSUFFICIENT_SOURCES"))
     assert res.insufficient
+
+
+def test_grouped_citations_are_split():
+    text = "Measures apply [eu-amld-2015-849:art19a:1; eu-amlr-2024-1624:art40:1]."
+    assert normalize_citations(text) == "Measures apply [eu-amld-2015-849:art19a:1][eu-amlr-2024-1624:art40:1]."
+    assert extract_citations(text) == ["eu-amld-2015-849:art19a:1", "eu-amlr-2024-1624:art40:1"]
+    assert malformed_citations(text) == []
+    # one bad part makes the whole group malformed
+    assert malformed_citations("[d:art3:1; see annex]") == ["[d:art3:1;seeannex]"]
