@@ -21,3 +21,18 @@ def load_sources(path: Path) -> list[SourceDocument]:
 
 def raw_path(raw_dir: Path, doc: SourceDocument) -> Path:
     return raw_dir / f"{doc.doc_id}.{doc.format}"
+
+
+def looks_valid(path: Path, fmt: str) -> bool:
+    """Cheap sanity check: right magic bytes, and for PDFs an end-of-file marker.
+
+    A PDF without ``%%EOF`` near its end is a truncated download (interrupted
+    browser download or copy), which PyMuPDF would try, slowly, to repair.
+    """
+    with open(path, "rb") as f:
+        head = f.read(2048)
+        if fmt != "pdf":
+            return b"<html" in head.lower() or b"<?xml" in head.lower()
+        f.seek(max(0, path.stat().st_size - 2048))
+        tail = f.read()
+    return head.startswith(b"%PDF") and b"%%EOF" in tail

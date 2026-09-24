@@ -2,9 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from scripts.download_docs import looks_valid
 from src.config import PROJECT_ROOT, load_config
-from src.rag.sources import load_sources, raw_path
+from src.rag.sources import load_sources, looks_valid, raw_path
 
 
 def test_config_paths_resolved_against_root():
@@ -24,7 +23,10 @@ def test_sources_file_is_valid():
 
 def test_looks_valid_rejects_challenge_pages(tmp_path):
     pdf = tmp_path / "a.pdf"
-    pdf.write_bytes(b"%PDF-1.7 ...")
+    pdf.write_bytes(b"%PDF-1.7 ... trailer\n%%EOF\n")
+    truncated = tmp_path / "t.pdf"
+    truncated.write_bytes(b"%PDF-1.7 " + b"x" * 5000)  # interrupted download: no EOF marker
+    assert not looks_valid(truncated, "pdf")
     fake = tmp_path / "b.pdf"
     fake.write_bytes(b"<!DOCTYPE html><html>Just a moment...</html>")
     assert looks_valid(pdf, "pdf")

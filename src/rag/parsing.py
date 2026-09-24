@@ -177,6 +177,11 @@ def _parse_annex(el: Tag, doc_id: str, number: str) -> list[Block]:
 
 # --------------------------------------------------------------------------- PDF
 
+
+class NoTextLayerError(ValueError):
+    """The PDF only contains images of pages: passages could not be quoted exactly."""
+
+
 _TOC_LINE = re.compile(r"\.{4,}\s*\d+\s*$|…{2,}")
 _PAGE_NUMBER = re.compile(r"^\s*(page\s*)?\d{1,3}\s*$", re.IGNORECASE)
 _DIGITS = re.compile(r"\d+")
@@ -222,6 +227,12 @@ def parse_pdf(path: Path, doc_id: str, header_footer_ratio: float = 0.3, margin_
         pages.append(paragraphs)
     n_pages = len(pages)
     doc.close()
+
+    if not size_counter:
+        raise NoTextLayerError(
+            f"{path.name} has no extractable text ({n_pages} pages of images). It was probably produced with "
+            "'Print to PDF' or scanned: download the original PDF file instead."
+        )
 
     body_size = size_counter.most_common(1)[0][0] if size_counter else 10.0
 

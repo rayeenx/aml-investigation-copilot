@@ -94,3 +94,17 @@ def test_pdf_headings_pages_and_header_removal(sample_pdf: Path):
     assert page1 and page1[0].section == "Front matter"
     assert page3 and page3[0].section == "Red flags related to transactions"
     assert all(b.unit == f"p{b.page}" for b in blocks)
+
+
+def test_pdf_without_text_layer_is_rejected(tmp_path: Path):
+    pymupdf = pytest.importorskip("pymupdf")
+    from src.rag.parsing import NoTextLayerError
+
+    doc = pymupdf.open()
+    page = doc.new_page()
+    page.draw_rect(pymupdf.Rect(50, 50, 200, 200), fill=(0.5, 0.5, 0.5))  # graphics only, like a printed image
+    path = tmp_path / "printed.pdf"
+    doc.save(path)
+    doc.close()
+    with pytest.raises(NoTextLayerError, match="Print to PDF"):
+        parse_pdf(path, "printed")

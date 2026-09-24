@@ -28,7 +28,7 @@ import requests
 from src.config import get_config
 from src.logging_setup import setup_logging
 from src.rag.schemas import SourceDocument
-from src.rag.sources import load_sources, raw_path
+from src.rag.sources import load_sources, looks_valid, raw_path
 
 logger = logging.getLogger("download_docs")
 
@@ -39,13 +39,6 @@ def sha256(path: Path) -> str:
         for block in iter(lambda: f.read(1 << 20), b""):
             h.update(block)
     return h.hexdigest()
-
-
-def looks_valid(path: Path, fmt: str) -> bool:
-    head = path.read_bytes()[:2048]
-    if fmt == "pdf":
-        return head.startswith(b"%PDF")
-    return b"<html" in head.lower() or b"<?xml" in head.lower()
 
 
 def fetch(doc: SourceDocument, target: Path, timeout: int, user_agent: str) -> bool:
@@ -88,7 +81,13 @@ def main(argv: list[str] | None = None) -> int:
         method = manifest.get(doc.doc_id, {}).get("method", "manual")
         if target.exists() and not args.force:
             if not looks_valid(target, doc.format):
-                logger.error("%s: %s exists but is not a valid %s", doc.doc_id, target.name, doc.format)
+                logger.error(
+                    "%s: %s exists but is not a valid %s (truncated download or error page); delete it and "
+                    "download it again",
+                    doc.doc_id,
+                    target.name,
+                    doc.format,
+                )
                 missing.append(doc)
                 continue
             logger.info("%s: already present", doc.doc_id)
