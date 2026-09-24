@@ -1,0 +1,27 @@
+# Secrets
+.env
+
+# Environments
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Data, models and indexes are never committed (public docs are re-downloadable,
+# Elliptic is licensed separately)
+data/
+*.pdf
+*.pkl
+*.pt
+*.faiss
+
+# Eval artefacts that contain manual labels in progress
+eval/manual/*.tmp
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+*.egg-info/

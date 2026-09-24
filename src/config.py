@@ -1,0 +1,114 @@
+"""Centralised configuration: ``config.yaml`` for parameters, ``.env`` for secrets/paths."""
+
+from __future__ import annotations
+
+import os
+from functools import lru_cache
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class PathsConfig(BaseModel):
+    sources_file: Path
+    raw_dir: Path
+    processed_dir: Path
+    index_dir: Path
+    manifest_file: Path
+
+    def resolved(self, root: Path) -> PathsConfig:
+        """Return a copy with every relative path anchored at ``root``."""
+        return PathsConfig(**{name: (p if p.is_absolute() else root / p) for name, p in self.model_dump().items()})
+
+
+class DownloadConfig(BaseModel):
+    timeout_s: int = 120
+    user_agent: str = "AML-Investigation-Copilot/0.1"
+
+
+class ChunkingConfig(BaseModel):
+    max_tokens: int = Field(350, gt=0)
+    overlap_tokens: int = Field(60, ge=0)
+    min_tokens: int = Field(30, ge=0)
+
+
+class EmbeddingsConfig(BaseModel):
+    model_name: str
+    query_prefix: str = ""
+    passage_prefix: str = ""
+    batch_size: int = 32
+    device: str = "cpu"
+
+
+class RerankerConfig(BaseModel):
+    model_name: str
+    batch_size: int = 16
+    device: str = "cpu"
+
+
+class RetrievalConfig(BaseModel):
+    vector_top_k: int = 50
+    bm25_top_k: int = 50
+    rrf_k: int = 60
+    rerank_top_n: int = 20
+    final_top_k: int = 5
+
+
+class LLMConfig(BaseModel):
+    temperature: float = 0.0
+    max_tokens: int = 1500
+    timeout_s: int = 60
+
+
+class LoggingConfig(BaseModel):
+    level: str = "INFO"
+
+
+class AppConfig(BaseModel):
+    paths: PathsConfig
+    download: DownloadConfig = DownloadConfig()
+    chunking: ChunkingConfig = ChunkingConfig()
+    embeddings: EmbeddingsConfig
+    reranker: RerankerConfig
+    retrieval: RetrievalConfig = RetrievalConfig()
+    llm: LLMConfig = LLMConfig()
+    logging: LoggingConfig = LoggingConfig()
+
+
+class Settings(BaseSettings):
+    """Secrets and machine-specific values read from the environment / ``.env``."""
+
+    model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", extra="ignore")
+
+    groq_api_key: str = ""
+    groq_model: str = ""
+    elliptic_dir: Path | None = None
+    lgbm_model_path: Path | None = None
+    aml_config: Path = Path("config.yaml")
+
+
+def load_config(path: Path | None = None) -> AppConfig:
+    """Load ``config.yaml`` (or ``path``) and resolve relative paths against the project root."""
+    if path is None:
+        path = get_settings().aml_config
+    if not path.is_absolute():
+        path = PROJECT_ROOT / path
+    with open(path, encoding="utf-8") as f:
+        raw = yaml.safe_load(f)
+    cfg = AppConfig.model_validate(raw)
+    cfg.paths = cfg.paths.resolved(PROJECT_ROOT)
+    return cfg
+
+
+@lru_cache(maxsize=1)
+def get_settings() -> Settings:
+    return Settings()
+
+
+@lru_cache(maxsize=1)
+def get_config() -> AppConfig:
+    return load_config(Path(os.environ["AML_CONFIG"]) if "AML_CONFIG" in os.environ else None)

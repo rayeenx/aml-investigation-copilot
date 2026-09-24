@@ -1,0 +1,47 @@
+[project]
+name = "aml-investigation-copilot"
+version = "0.1.0"
+description = "AML investigation assistant: Elliptic risk score + SHAP, hybrid RAG over FATF/EU AML texts, cited investigation notes"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "sentence-transformers>=3.0",
+    "faiss-cpu>=1.8",
+    "rank-bm25>=0.2.2",
+    "pymupdf>=1.24",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.0",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "requests>=2.32",
+    "numpy<2.3",
+    "pandas>=2.2",
+    "groq>=0.11",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["src*", "scripts*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "integration: needs downloaded documents, a built index and model weights (skipped otherwise)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/test_parsing.py" = ["E501"]  # verbatim HTML fixtures
