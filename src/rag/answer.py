@@ -23,6 +23,8 @@ CITATION_LIKE = re.compile(r"\[([^\[\]\n]{1,300}:[^\[\]\n]{1,300})\]")
 # LLMs sometimes emit typographic hyphens (U+2010..U+2015, U+2212) inside ids
 _DASHES = str.maketrans({c: "-" for c in "‐‑‒–—―−"})
 _GROUP_SEP = re.compile(r"[;,]")
+# Bracket variants seen in LLM output (gpt-oss natively cites with 【...】)
+_BRACKETS = str.maketrans({"【": "[", "】": "]", "［": "[", "］": "]", "〔": "[", "〕": "]", "⟦": "[", "⟧": "]"})
 
 SYSTEM_PROMPT = """You answer questions about anti-money-laundering typologies and EU AML law.
 Rules:
@@ -40,12 +42,18 @@ class CitedAnswer(BaseModel):
     passages: list[RetrievedPassage]
     insufficient: bool
 
+    @property
+    def uncited(self) -> bool:
+        """A substantive answer without a single recognised citation: must be treated as a failure."""
+        return not self.insufficient and not self.cited_ids
+
 
 def normalize_citations(text: str) -> str:
     """Canonicalise bracketed citations so they can be checked and rendered as links.
 
     * typographic dashes -> ASCII hyphen, whitespace removed: ``[eu‑tfr : art14 : 3]`` -> ``[eu-tfr:art14:3]``
     * grouped citations are split: ``[id1; id2]`` -> ``[id1][id2]``
+    * bracket variants become square brackets: ``【id】`` -> ``[id]``
 
     A bracket whose parts are not all valid ids is left (normalised) as one
     bracket, so ``malformed_citations`` reports it.
@@ -58,7 +66,7 @@ def normalize_citations(text: str) -> str:
             return "".join(f"[{p}]" for p in parts)
         return f"[{inner}]"
 
-    return CITATION_LIKE.sub(fix, text)
+    return CITATION_LIKE.sub(fix, text.translate(_BRACKETS))
 
 
 def extract_citations(text: str) -> list[str]:

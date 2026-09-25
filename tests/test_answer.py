@@ -74,3 +74,16 @@ def test_grouped_citations_are_split():
     assert malformed_citations(text) == []
     # one bad part makes the whole group malformed
     assert malformed_citations("[d:art3:1; see annex]") == ["[d:art3:1;seeannex]"]
+
+
+def test_lenticular_brackets_are_recognised():
+    # Real gpt-oss output uses its native 【...】 citation brackets
+    text = "Mixers are a red flag【fatf-va-redflags-2020:p11:3】."
+    assert extract_citations(text) == ["fatf-va-redflags-2020:p11:3"]
+    assert normalize_citations(text) == "Mixers are a red flag[fatf-va-redflags-2020:p11:3]."
+
+
+def test_answer_without_any_citation_is_flagged(retriever):
+    res = answer_question("peeling chain", retriever, ScriptedLLM("Peeling chains are common."))
+    assert res.uncited
+    assert not answer_question("peeling chain", retriever, ScriptedLLM("INSUFFICIENT_SOURCES")).uncited
