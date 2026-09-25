@@ -14,6 +14,7 @@ import logging
 import re
 import warnings
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
 from bs4 import BeautifulSoup, Tag, XMLParsedAsHTMLWarning
@@ -182,9 +183,34 @@ class NoTextLayerError(ValueError):
     """The PDF only contains images of pages: passages could not be quoted exactly."""
 
 
-_TOC_LINE = re.compile(r"\.{4,}\s*\d+\s*$|…{2,}")
+_TOC_LINE = re.compile(r"\.{4,}\s*\d+\s*$|…{2,}|(\s\d{1,3}){3,}\s*$")
 _PAGE_NUMBER = re.compile(r"^\s*(page\s*)?\d{1,3}\s*$", re.IGNORECASE)
 _DIGITS = re.compile(r"\d+")
+_PRIVATE_USE = re.compile("[-]")
+_BULLET_FONTS = ("symbol", "wingding", "courier")
+BULLET = "•"
+_CONTENTS = re.compile(r"^(table of )?contents$", re.IGNORECASE)
+_CAPTION = re.compile(r"^(box|figure|table|chart|graph|case study)\s*\d", re.IGNORECASE)
+
+
+@dataclass
+class _PdfParagraph:
+    text: str
+    size: float
+    bold: bool
+    italic: bool
+    y0: float
+    y1: float
+    in_margin: bool
+
+    @property
+    def style(self) -> tuple[float, bool]:
+        return (self.size, self.italic)
+
+    @property
+    def rank(self) -> tuple[float, bool]:
+        """Heading level: bigger font first, then upright before italic."""
+        return (self.size, not self.italic)
 
 
 def _line_key(text: str) -> str:
@@ -192,38 +218,89 @@ def _line_key(text: str) -> str:
     return _DIGITS.sub("#", normalize_ws(text).lower())
 
 
-def parse_pdf(path: Path, doc_id: str, header_footer_ratio: float = 0.3, margin_ratio: float = 0.1) -> list[Block]:
-    """``header_footer_ratio``: a paragraph located in the top/bottom ``margin_ratio`` of
-    the page whose (digit-normalised) text appears on at least that share of pages is a
-    running header/footer and is dropped."""
+def _is_bullet(span: dict) -> bool:
+    text = span["text"].strip()
+    if not text:
+        return False
+    if _PRIVATE_USE.fullmatch(text) or text in {BULLET, "▪", "◦", "§"}:
+        return True
+    # Word exports sub-bullets as a letter "o" in Courier / Wingdings
+    return len(text) == 1 and any(f in span["font"].lower() for f in _BULLET_FONTS)
+
+
+def _read_paragraph(
+    block: dict, height: float, margin_ratio: float, size_counter: Counter[float]
+) -> _PdfParagraph | None:
+    lines: list[str] = []
+    sizes: list[float] = []
+    bold: list[bool] = []
+    italic: list[bool] = []
+    for line in block["lines"]:
+        spans = [s for s in line["spans"] if s["text"].strip()]
+        if not spans:
+            continue
+        line_size = max(s["size"] for s in spans)
+        parts: list[str] = []
+        for s in spans:
+            if _is_bullet(s):
+                parts.append(f"{BULLET} ")
+                continue
+            if s["size"] < 0.75 * line_size and s["text"].strip().isdigit():
+                continue  # superscript footnote call-out ("their use1")
+            parts.append(_PRIVATE_USE.sub("", s["text"]))
+            size = round(s["size"], 1)
+            sizes.append(size)
+            bold.append(bool(s["flags"] & 16) or "bold" in s["font"].lower())
+            italic.append(bool(s["flags"] & 2) or "italic" in s["font"].lower())
+            size_counter[size] += len(s["text"])
+        line_text = "".join(parts).strip()
+        if line_text:
+            lines.append(line_text)
+    if not lines or not sizes:
+        return None
+    y0, y1 = block["bbox"][1], block["bbox"][3]
+    return _PdfParagraph(
+        text=normalize_ws(_join_lines(lines)),
+        size=max(sizes),
+        bold=all(bold),
+        italic=all(italic),
+        y0=y0,
+        y1=y1,
+        in_margin=y1 <= margin_ratio * height or y0 >= (1 - margin_ratio) * height,
+    )
+
+
+def parse_pdf(
+    path: Path,
+    doc_id: str,
+    header_footer_ratio: float = 0.3,
+    margin_ratio: float = 0.1,
+    small_print_delta: float = 2.5,
+) -> list[Block]:
+    """Parse a report PDF into paragraphs with page numbers and a heading path.
+
+    * A paragraph in the top/bottom ``margin_ratio`` of the page whose
+      (digit-normalised) text appears on at least ``header_footer_ratio`` of the
+      pages is a running header/footer and is dropped.
+    * Paragraphs set ``small_print_delta`` points below the body font are
+      footnotes and are dropped (their call-out digits are removed too).
+    * Headings are detected by font size/weight; consecutive heading lines of
+      the same style are one heading, and the section is the heading path
+      (e.g. "Red Flag Indicators Related to Anonymity > Case Study 6...").
+    """
     import pymupdf  # imported lazily (heavy)
 
     doc = pymupdf.open(path)
-    # per page: (paragraph text, max font size, all bold, in top/bottom margin)
-    pages: list[list[tuple[str, float, bool, bool]]] = []
+    pages: list[list[_PdfParagraph]] = []
     size_counter: Counter[float] = Counter()
-
     for page in doc:
         paragraphs = []
-        height = page.rect.height
         for block in page.get_text("dict")["blocks"]:
             if block.get("type") != 0:  # 0 = text; images are skipped
                 continue
-            lines, sizes, bold_flags = [], [], []
-            for line in block["lines"]:
-                spans = [s for s in line["spans"] if s["text"].strip()]
-                if not spans:
-                    continue
-                lines.append("".join(s["text"] for s in spans))
-                for s in spans:
-                    size = round(s["size"], 1)
-                    sizes.append(size)
-                    bold_flags.append(bool(s["flags"] & 16) or "bold" in s["font"].lower())
-                    size_counter[size] += len(s["text"])
-            if lines:
-                y0, y1 = block["bbox"][1], block["bbox"][3]
-                in_margin = y1 <= margin_ratio * height or y0 >= (1 - margin_ratio) * height
-                paragraphs.append((_join_lines(lines), max(sizes), all(bold_flags), in_margin))
+            para = _read_paragraph(block, page.rect.height, margin_ratio, size_counter)
+            if para is not None:
+                paragraphs.append(para)
         pages.append(paragraphs)
     n_pages = len(pages)
     doc.close()
@@ -233,28 +310,53 @@ def parse_pdf(path: Path, doc_id: str, header_footer_ratio: float = 0.3, margin_
             f"{path.name} has no extractable text ({n_pages} pages of images). It was probably produced with "
             "'Print to PDF' or scanned: download the original PDF file instead."
         )
-
-    body_size = size_counter.most_common(1)[0][0] if size_counter else 10.0
+    body_size = size_counter.most_common(1)[0][0]
 
     key_pages: Counter[str] = Counter()
     for paragraphs in pages:
-        for key in {_line_key(t) for t, _, _, margin in paragraphs if margin}:
+        for key in {_line_key(p.text) for p in paragraphs if p.in_margin}:
             key_pages[key] += 1
     min_pages = max(2, int(header_footer_ratio * n_pages))
     repeated = {k for k, c in key_pages.items() if c >= min_pages}
 
     blocks: list[Block] = []
-    section = "Front matter"
+    # Open headings, outermost first: (paragraph, text, is_caption). A caption
+    # ("Box 1.", "Case Study 3.") only covers its own content, so the next
+    # heading of any level closes it.
+    stack: list[tuple[_PdfParagraph, str, bool]] = []
+    last_heading: tuple[int, _PdfParagraph] | None = None  # set when the previous kept item was a heading
     for page_no, paragraphs in enumerate(pages, start=1):
-        for text, size, bold, in_margin in paragraphs:
-            text = normalize_ws(text)
+        for para in paragraphs:
+            text = para.text
             if not text or _PAGE_NUMBER.match(text) or _TOC_LINE.search(text):
                 continue
-            if in_margin and _line_key(text) in repeated:
+            if para.in_margin and _line_key(text) in repeated:
                 continue
-            if _is_heading(text, size, bold, body_size):
-                section = text
+            if _is_heading(text, para.size, para.bold, body_size):
+                if _CONTENTS.match(text):
+                    stack.clear()  # everything before the table of contents is cover material
+                    last_heading = None
+                    continue
+                continuation = (
+                    last_heading is not None
+                    and stack
+                    and last_heading[0] == page_no
+                    and last_heading[1].style == para.style
+                    and para.y0 - last_heading[1].y1 < 1.2 * para.size
+                )
+                if continuation:
+                    top = stack[-1]
+                    stack[-1] = (top[0], f"{top[1]} {text}", top[2])
+                else:
+                    while stack and (stack[-1][2] or stack[-1][0].rank <= para.rank):
+                        stack.pop()
+                    stack.append((para, text, bool(_CAPTION.match(text))))
+                last_heading = (page_no, para)
                 continue
+            last_heading = None
+            if para.size <= body_size - small_print_delta:
+                continue  # footnotes
+            section = " > ".join(t for _, t, _ in stack[-2:]) or "Front matter"
             blocks.append(Block(doc_id=doc_id, section=section, unit=f"p{page_no}", text=text, page=page_no))
 
     logger.info("Parsed %s: %d blocks from %d PDF pages (body font %.1f)", doc_id, len(blocks), n_pages, body_size)
@@ -273,7 +375,7 @@ def _join_lines(lines: list[str]) -> str:
 
 
 def _is_heading(text: str, size: float, bold: bool, body_size: float) -> bool:
-    if len(text) > 120 or text.endswith((".", ";", ",")):
+    if len(text) > 120 or text.endswith((".", ";", ",")) or text.startswith(BULLET):
         return False
     if not re.search(r"[A-Za-z]", text):
         return False

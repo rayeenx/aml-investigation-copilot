@@ -108,3 +108,35 @@ def test_pdf_without_text_layer_is_rejected(tmp_path: Path):
     doc.close()
     with pytest.raises(NoTextLayerError, match="Print to PDF"):
         parse_pdf(path, "printed")
+
+
+def test_pdf_heading_path_captions_footnotes_and_bullets(tmp_path: Path):
+    pymupdf = pytest.importorskip("pymupdf")
+    doc = pymupdf.open()
+    cover = doc.new_page()
+    cover.insert_text((72, 200), "Big Report Title", fontsize=24, fontname="hebo")
+    cover.insert_text((72, 300), "Table of Contents", fontsize=16, fontname="hebo")
+    page = doc.new_page()
+    body = "Body text about structuring of transactions below thresholds."
+    page.insert_text((72, 100), "Red Flag Indicators", fontsize=16, fontname="hebo")
+    page.insert_text((72, 130), "Related to Anonymity and", fontsize=12, fontname="hebo")
+    page.insert_text((72, 144), "Mixing Services", fontsize=12, fontname="hebo")  # second line of the same heading
+    page.insert_text((72, 170), body, fontsize=10)
+    page.insert_text((72, 200), "Case Study 1. Use of a mixer", fontsize=12, fontname="hebo")
+    page.insert_text((72, 230), "Details of the case study go here.", fontsize=10)
+    page.insert_text((72, 260), "Other behaviour", fontsize=12, fontname="hebo")
+    page.insert_text((72, 290), "Text after the case study.", fontsize=10)
+    page.insert_text((72, 320), "\u2022", fontsize=10, fontname="cour")
+    page.insert_text((82, 320), "A bullet item.", fontsize=10)
+    page.insert_text((72, 700), "1 A footnote in small print that must be dropped.", fontsize=7)
+    path = tmp_path / "report.pdf"
+    doc.save(path)
+    doc.close()
+
+    blocks = {b.text: b.section for b in parse_pdf(path, "r")}
+    assert "Big Report Title" not in " ".join(blocks.values())  # cover headings reset by the table of contents
+    assert blocks[body] == "Red Flag Indicators > Related to Anonymity and Mixing Services"
+    assert blocks["Details of the case study go here."] == "Red Flag Indicators > Case Study 1. Use of a mixer"
+    assert blocks["Text after the case study."] == "Red Flag Indicators > Other behaviour"  # caption closed
+    assert "\u2022 A bullet item." in blocks
+    assert not any("footnote" in t for t in blocks)
