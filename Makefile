@@ -1,7 +1,7 @@
 # Each target is a thin alias: on Windows without make, run the command on the right directly.
 PY ?= python
 
-.PHONY: install docs index test lint
+.PHONY: install docs index test lint review-export review-apply eval-retrieval eval-retrieval-draft
 
 install:
 	$(PY) -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -17,4 +17,16 @@ test:
 	$(PY) -m pytest -q
 
 lint:
-	$(PY) -m ruff check src scripts tests
+	$(PY) -m ruff check src scripts eval tests
+
+review-export:
+	$(PY) -m eval.review export
+
+review-apply:
+	$(PY) -m eval.review apply
+
+eval-retrieval:
+	$(PY) -m eval.retrieval_eval
+
+eval-retrieval-draft:
+	$(PY) -m eval.retrieval_eval --draft
