@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-11-11T19:47:53+00:00",
-  "git_commit": "78cc6ac",
+  "generated_at": "2026-11-11T19:56:18+00:00",
+  "git_commit": "8028bb2",
   "testset": {
     "path": "eval\\testset.jsonl",
-    "sha256": "1bb8af9dc058a646de7aa1b9e712b2f9505dbf1f677ffe44fa4a7388ea04df43",
+    "sha256": "9c766e71e4604ef39b630437d2a50f2404490db41ae87434bf7e7379b42a54e1",
     "status": {
       "total": 57,
-      "draft": 3,
-      "validated": 54,
+      "draft": 0,
+      "validated": 57,
       "rejected": 0
     },
     "n_answerable_evaluated": 52,
@@ -32,7 +32,8 @@
       "bm25_top_k": 50,
       "rrf_k": 60,
       "rerank_top_n": 20,
-      "final_top_k": 5
+      "final_top_k": 5,
+      "default_mode": "hybrid"
     },
     "reranker": "cross-encoder/ms-marco-MiniLM-L-6-v2"
   },
@@ -150,7 +151,7 @@
           "n": 12
         }
       },
-      "latency_ms": 18.761698076839544,
+      "latency_ms": 105.45753653870914,
       "per_item": [
         {
           "qid": "q01",
@@ -1619,7 +1620,7 @@
           "n": 12
         }
       },
-      "latency_ms": 1.9384153842670808,
+      "latency_ms": 5.410290385043481,
       "per_item": [
         {
           "qid": "q01",
@@ -3088,7 +3089,7 @@
           "n": 12
         }
       },
-      "latency_ms": 17.597373077688435,
+      "latency_ms": 109.35886346095896,
       "per_item": [
         {
           "qid": "q01",
@@ -4557,7 +4558,7 @@
           "n": 12
         }
       },
-      "latency_ms": 740.7245673088115,
+      "latency_ms": 3747.3061884607328,
       "per_item": [
         {
           "qid": "q01",

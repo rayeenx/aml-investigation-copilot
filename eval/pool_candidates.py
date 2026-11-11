@@ -42,7 +42,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     setup_logging("WARNING")
-    retriever = HybridRetriever.from_config(get_config())
+    retriever = HybridRetriever.from_config(get_config(), with_reranker=True)
     found = pool(retriever, args.question, [k.strip() for k in args.keywords.split(",")], args.depth)
     print(f"Q: {args.question}\n{len(found)} candidates\n")
     for cid, sources in found.items():

@@ -54,7 +54,7 @@ def test_every_mode_finds_relevant_passage(retriever, mode):
 
 def test_results_carry_exact_text_and_citable_ids(retriever, corpus):
     by_id = {c.chunk_id: c for c in corpus}
-    results = retriever.search("mixing tumbling services")
+    results = retriever.search("mixing tumbling services", mode="hybrid_rerank")
     assert len(results) == 3
     for r in results:
         assert r.text == by_id[r.chunk_id].text
@@ -86,3 +86,13 @@ def test_empty_query_and_missing_reranker(vector_index, retrieval_cfg):
     assert r.search("   ") == []
     with pytest.raises(RuntimeError):
         r.search("cash", mode="hybrid_rerank")
+
+
+def test_default_mode_comes_from_config(vector_index, retrieval_cfg):
+    reranker = OverlapReranker()
+    hybrid_cfg = retrieval_cfg.model_copy(update={"default_mode": "hybrid"})
+    r = HybridRetriever(vector_index, FakeEncoder(), reranker, hybrid_cfg)
+    assert r.search("cash deposits")[0].rerank_score is None
+    rerank_cfg = retrieval_cfg.model_copy(update={"default_mode": "hybrid_rerank"})
+    r = HybridRetriever(vector_index, FakeEncoder(), reranker, rerank_cfg)
+    assert r.search("cash deposits")[0].rerank_score is not None

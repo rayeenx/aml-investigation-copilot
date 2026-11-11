@@ -29,7 +29,7 @@ def main(argv: list[str] | None = None) -> int:
     print("\nSources:")
     for p in result.passages:
         mark = "*" if p.chunk_id in result.cited_ids else " "
-        print(f" {mark} [{p.chunk_id}] rerank={p.score:.3f} {p.section[:90]}")
+        print(f" {mark} [{p.chunk_id}] score={p.score:.3f} {p.section[:90]}")
     if result.invalid_citations:
         print(f"\nWARNING: invalid citations (not retrieved or malformed): {result.invalid_citations}")
     if result.uncited:

@@ -40,6 +40,9 @@ retrieval:
   rrf_k: 60
   rerank_top_n: 20        # candidates passed to the cross-encoder
   final_top_k: 5          # passages returned to the caller
+  # Mode used by the app. "hybrid" beat "hybrid_rerank" on every metric of the validated
+  # test set and is ~40x faster (eval/results/retrieval.md); the reranker is kept for the ablation.
+  default_mode: hybrid
 
 llm:
   # Model id is NOT here: it comes from GROQ_MODEL in .env

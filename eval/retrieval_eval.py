@@ -105,8 +105,9 @@ def to_markdown(results: dict) -> str:
         row = [f"`{mode}`"] + [f"{agg[f'recall@{k}']:.3f}" for k in KS]
         row += [f"{agg['hit@5']:.3f}", f"{agg['mrr@10']:.3f}", f"{res['latency_ms']:.0f}"]
         lines.append("| " + " | ".join(row) + " |")
-    best = results["modes"][RetrievalMode.HYBRID_RERANK.value]
-    lines.append("\nRecall@5 of `hybrid_rerank` by query style:\n")
+    default = results["config"]["retrieval"]["default_mode"]
+    best = results["modes"][default]
+    lines.append(f"\nRecall@5 of `{default}` (the app's default mode) by query style:\n")
     lines.append("| Style | n | Recall@5 | MRR@10 |\n|---|---|---|---|")
     for style, agg in best["by_style"].items():
         lines.append(f"| {style} | {agg['n']} | {agg['recall@5']:.3f} | {agg['mrr@10']:.3f} |")
@@ -128,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{path} not found. Validate the draft first (see eval/review/README.md) or use --draft.")
         return 1
     items = load_testset(path)
-    retriever = HybridRetriever.from_config(cfg)
+    retriever = HybridRetriever.from_config(cfg, with_reranker=True)
 
     problems = check_against_chunks(items, retriever.vector_index.chunks)
     if problems:

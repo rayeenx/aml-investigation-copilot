@@ -7,6 +7,8 @@ exact same code path:
 * ``bm25``          - BM25 only
 * ``hybrid``        - RRF fusion of both
 * ``hybrid_rerank`` - RRF fusion, then cross-encoder on the top ``rerank_top_n``
+
+Callers that do not pass ``mode`` get ``retrieval.default_mode`` from the config.
 """
 
 from __future__ import annotations
@@ -59,11 +61,14 @@ class HybridRetriever:
         self.bm25 = BM25Index(ids, [index_text(c) for c in vector_index.chunks])
 
     @classmethod
-    def from_config(cls, cfg: AppConfig, with_reranker: bool = True) -> HybridRetriever:
+    def from_config(cls, cfg: AppConfig, with_reranker: bool | None = None) -> HybridRetriever:
+        """``with_reranker=None`` loads the cross-encoder only if the default mode needs it."""
         from src.rag.embeddings import Embedder
         from src.rag.reranker import CrossEncoderReranker
 
         vindex = VectorIndex.load(cfg.paths.index_dir, expected_model=cfg.embeddings.model_name)
+        if with_reranker is None:
+            with_reranker = cfg.retrieval.default_mode == RetrievalMode.HYBRID_RERANK
         reranker = CrossEncoderReranker(cfg.reranker) if with_reranker else None
         return cls(vindex, Embedder(cfg.embeddings), reranker, cfg.retrieval)
 
@@ -74,9 +79,9 @@ class HybridRetriever:
         self,
         query: str,
         top_k: int | None = None,
-        mode: RetrievalMode | str = RetrievalMode.HYBRID_RERANK,
+        mode: RetrievalMode | str | None = None,
     ) -> list[RetrievedPassage]:
-        mode = RetrievalMode(mode)
+        mode = RetrievalMode(mode or self.cfg.default_mode)
         top_k = top_k or self.cfg.final_top_k
         if not query.strip():
             return []

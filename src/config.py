@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -56,6 +57,7 @@ class RetrievalConfig(BaseModel):
     rrf_k: int = 60
     rerank_top_n: int = 20
     final_top_k: int = 5
+    default_mode: Literal["vector", "bm25", "hybrid", "hybrid_rerank"] = "hybrid"
 
 
 class LLMConfig(BaseModel):
