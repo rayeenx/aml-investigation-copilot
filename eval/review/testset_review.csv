@@ -53,6 +53,6 @@ q51;legal;What due diligence applies to cross-border correspondent relationships
 q52;legal;What is the limit on large cash payments for goods or services?;"eu-amlr-2024-1624:art80:1; eu-amlr-2024-1624:rct61:1";OK;;
 u01;behaviour;The transaction is one hop of a peeling chain: each hop sends a small output and returns the change to a fresh address.;;OK;;
 u02;analyst;What were the average Bitcoin transaction fees in 2019?;;OK;;
-u03;analyst;Which LightGBM hyperparameters work best for fraud detection?;;;;
-u04;behaviour;A CoinJoin transaction merges inputs from many unrelated users into a single transaction.;;;;
-u05;analyst;What is the reporting threshold of the US Currency Transaction Report under the Bank Secrecy Act?;;;;
+u03;analyst;Which LightGBM hyperparameters work best for fraud detection?;;OK;;sans reponse dans le corpus: verifie par recherche de mots-cles, valide sur delegation du relecteur
+u04;behaviour;A CoinJoin transaction merges inputs from many unrelated users into a single transaction.;;OK;;sans reponse dans le corpus: verifie par recherche de mots-cles, valide sur delegation du relecteur
+u05;analyst;What is the reporting threshold of the US Currency Transaction Report under the Bank Secrecy Act?;;OK;;sans reponse dans le corpus: verifie par recherche de mots-cles, valide sur delegation du relecteur
