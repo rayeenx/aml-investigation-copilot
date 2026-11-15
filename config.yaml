@@ -7,6 +7,7 @@ paths:
   processed_dir: data/processed
   index_dir: data/index
   manifest_file: data/raw/manifest.json
+  elliptic_cache_dir: data/elliptic   # built by scripts/prepare_elliptic.py from ELLIPTIC_DIR + LGBM_MODEL_PATH
 
 download:
   timeout_s: 120
@@ -49,6 +50,21 @@ llm:
   temperature: 0.0
   max_tokens: 1500
   timeout_s: 60
+
+risk:
+  # Temporal split of the Elliptic model (Weber et al. 2019 convention): the model was trained on
+  # time steps <= train_end; val/test periods are reported so the analyst knows how trustworthy the score is.
+  train_end: 30
+  val_end: 34
+  # Dark-market shutdown: the model's precision collapses from this time step on (eval/results/risk_model.md).
+  drift_time_step: 43
+  # Elliptic feature layout (Weber et al. 2019): 94 local features including the time step, then 72
+  # one-hop aggregated features. The time step is a separate column, so f0-f92 are local and f93-f164
+  # describe the neighbourhood. Used to split SHAP into local vs neighbourhood.
+  n_local_features: 93
+  top_contributions: 8          # SHAP contributions reported per transaction
+  high_risk_percentile: 95      # a counterparty is "high risk" when its score exceeds this percentile of train-period scores
+  fan_percentile: 99            # in/out-degree above this graph percentile = "many sources" / "many destinations"
 
 logging:
   level: INFO

@@ -1,7 +1,7 @@
 # Each target is a thin alias: on Windows without make, run the command on the right directly.
 PY ?= python
 
-.PHONY: install docs index test lint review-export review-apply eval-retrieval eval-retrieval-draft
+.PHONY: install docs index test lint review-export review-apply eval-retrieval eval-retrieval-draft prepare-elliptic eval-risk
 
 install:
 	$(PY) -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -30,3 +30,9 @@ eval-retrieval:
 
 eval-retrieval-draft:
 	$(PY) -m eval.retrieval_eval --draft
+
+prepare-elliptic:
+	$(PY) -m scripts.prepare_elliptic
+
+eval-risk:
+	$(PY) -m eval.risk_eval

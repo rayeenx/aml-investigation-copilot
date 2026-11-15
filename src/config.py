@@ -20,6 +20,7 @@ class PathsConfig(BaseModel):
     processed_dir: Path
     index_dir: Path
     manifest_file: Path
+    elliptic_cache_dir: Path
 
     def resolved(self, root: Path) -> PathsConfig:
         """Return a copy with every relative path anchored at ``root``."""
@@ -66,6 +67,16 @@ class LLMConfig(BaseModel):
     timeout_s: int = 60
 
 
+class RiskConfig(BaseModel):
+    train_end: int = 30
+    val_end: int = 34
+    drift_time_step: int = 43
+    n_local_features: int = 93
+    top_contributions: int = Field(8, gt=0)
+    high_risk_percentile: float = Field(95, gt=0, lt=100)
+    fan_percentile: float = Field(99, gt=0, lt=100)
+
+
 class LoggingConfig(BaseModel):
     level: str = "INFO"
 
@@ -78,6 +89,7 @@ class AppConfig(BaseModel):
     reranker: RerankerConfig
     retrieval: RetrievalConfig = RetrievalConfig()
     llm: LLMConfig = LLMConfig()
+    risk: RiskConfig = RiskConfig()
     logging: LoggingConfig = LoggingConfig()
 
 
