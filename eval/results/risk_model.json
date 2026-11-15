@@ -1,0 +1,202 @@
+{
+  "generated_at": "2026-11-15T20:59:17+00:00",
+  "git_commit": "d6b2e47",
+  "cache": {
+    "created_at": "2026-11-15T20:53:19+00:00",
+    "model_sha256": "f3d4d75e435fcc3fb6ae7fdb1c234cc39200e81cd4c7d5ed322b268a343a6700",
+    "n_transactions": 203769,
+    "n_features": 165,
+    "n_edges": 234355
+  },
+  "config": {
+    "train_end": 30,
+    "val_end": 34,
+    "drift_time_step": 43,
+    "n_local_features": 93,
+    "top_contributions": 8,
+    "high_risk_percentile": 95.0,
+    "fan_percentile": 99.0
+  },
+  "segments": {
+    "validation": {
+      "n": 2989,
+      "n_illicit": 508,
+      "positive_rate": 0.16995650719304115,
+      "ap": 0.9937760546813633,
+      "lift": 5.84723745559566
+    },
+    "test": {
+      "n": 16670,
+      "n_illicit": 1083,
+      "positive_rate": 0.06496700659868027,
+      "ap": 0.797418794313452,
+      "lift": 12.27421172779801
+    },
+    "test_before_drift": {
+      "n": 9983,
+      "n_illicit": 914,
+      "positive_rate": 0.09155564459581288,
+      "ap": 0.9168634332049368,
+      "lift": 10.014275332259173
+    },
+    "test_from_drift": {
+      "n": 6687,
+      "n_illicit": 169,
+      "positive_rate": 0.025272917601315985,
+      "ap": 0.04391044241416254,
+      "lift": 1.7374504640444077
+    }
+  },
+  "per_test_time_step": {
+    "35": {
+      "n": 1341,
+      "n_illicit": 182,
+      "ap": 0.9913042184301891
+    },
+    "36": {
+      "n": 1708,
+      "n_illicit": 33,
+      "ap": 0.9824071921258624
+    },
+    "37": {
+      "n": 498,
+      "n_illicit": 40,
+      "ap": 0.896331596047843
+    },
+    "38": {
+      "n": 756,
+      "n_illicit": 111,
+      "ap": 0.9564494528973263
+    },
+    "39": {
+      "n": 1183,
+      "n_illicit": 81,
+      "ap": 0.9557595628220555
+    },
+    "40": {
+      "n": 1211,
+      "n_illicit": 112,
+      "ap": 0.7624445957711652
+    },
+    "41": {
+      "n": 1132,
+      "n_illicit": 116,
+      "ap": 0.9634663321419791
+    },
+    "42": {
+      "n": 2154,
+      "n_illicit": 239,
+      "ap": 0.8836972919538403
+    },
+    "43": {
+      "n": 1370,
+      "n_illicit": 24,
+      "ap": 0.04489630842963616
+    },
+    "44": {
+      "n": 1591,
+      "n_illicit": 24,
+      "ap": 0.03234118582649315
+    },
+    "45": {
+      "n": 1221,
+      "n_illicit": 5,
+      "ap": 0.007383155534936668
+    },
+    "46": {
+      "n": 712,
+      "n_illicit": 2,
+      "ap": 0.13246268656716417
+    },
+    "47": {
+      "n": 846,
+      "n_illicit": 22,
+      "ap": 0.048963074472395
+    },
+    "48": {
+      "n": 471,
+      "n_illicit": 36,
+      "ap": 0.24723670126121808
+    },
+    "49": {
+      "n": 476,
+      "n_illicit": 56,
+      "ap": 0.2832682359935015
+    }
+  },
+  "high_risk_threshold": {
+    "percentile": 95.0,
+    "score": 0.989396870136261,
+    "test_precision": 0.9829396325459318,
+    "test_recall": 0.6915974145891043,
+    "test_flag_rate": 0.045710857828434315
+  },
+  "shap": {
+    "n_explained": 16670,
+    "base_value": -10.902818340634472,
+    "local_share": 0.6864411035201039,
+    "neighbourhood_share": 0.313558896479896,
+    "top_features": [
+      {
+        "feature": "f52",
+        "group": "local",
+        "mean_abs_shap": 1.27311502830985,
+        "share": 0.09228490493547267
+      },
+      {
+        "feature": "f58",
+        "group": "local",
+        "mean_abs_shap": 0.7705978471235584,
+        "share": 0.05585869892659037
+      },
+      {
+        "feature": "f59",
+        "group": "local",
+        "mean_abs_shap": 0.6825020430355176,
+        "share": 0.04947285575869383
+      },
+      {
+        "feature": "f1",
+        "group": "local",
+        "mean_abs_shap": 0.6188597078780912,
+        "share": 0.04485958302270884
+      },
+      {
+        "feature": "f75",
+        "group": "local",
+        "mean_abs_shap": 0.5432699138824781,
+        "share": 0.03938026905825272
+      },
+      {
+        "feature": "f45",
+        "group": "local",
+        "mean_abs_shap": 0.5430433685466514,
+        "share": 0.03936384735690174
+      },
+      {
+        "feature": "f4",
+        "group": "local",
+        "mean_abs_shap": 0.5029671283075202,
+        "share": 0.03645882154352389
+      },
+      {
+        "feature": "f124",
+        "group": "neighbourhood",
+        "mean_abs_shap": 0.4017515683603761,
+        "share": 0.02912196028589407
+      },
+      {
+        "feature": "f89",
+        "group": "local",
+        "mean_abs_shap": 0.32958893035854336,
+        "share": 0.023891072235869993
+      },
+      {
+        "feature": "f60",
+        "group": "local",
+        "mean_abs_shap": 0.3200703290601352,
+        "share": 0.02320109277886175
+      }
+    ]
+  }
+}

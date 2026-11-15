@@ -19,13 +19,13 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import subprocess
 import sys
 import time
 from collections import defaultdict
 from datetime import UTC, datetime
 from pathlib import Path
 
+from eval.common import git_commit
 from eval.metrics import hit_at_k, mean, recall_at_k, reciprocal_rank
 from eval.testset import TestItem, check_against_chunks, file_sha256, load_testset, status_summary
 from src.config import PROJECT_ROOT, get_config
@@ -73,15 +73,6 @@ def breakdown(per_item: list[dict], field: str) -> dict[str, dict[str, float]]:
     for r in per_item:
         groups[r[field]].append(r)
     return {name: aggregate(rows) for name, rows in sorted(groups.items())}
-
-
-def git_commit() -> str | None:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return None
 
 
 def to_markdown(results: dict) -> str:
