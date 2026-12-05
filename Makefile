@@ -1,7 +1,7 @@
 # Each target is a thin alias: on Windows without make, run the command on the right directly.
 PY ?= python
 
-.PHONY: install docs index test lint review-export review-apply eval-retrieval eval-retrieval-draft prepare-elliptic eval-risk investigate verify-audit
+.PHONY: install docs index test lint review-export review-apply eval-retrieval eval-retrieval-draft prepare-elliptic eval-risk investigate verify-audit regwatch
 
 install:
 	$(PY) -m pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -43,3 +43,6 @@ investigate:
 
 verify-audit:
 	$(PY) -m scripts.verify_audit
+
+regwatch:
+	$(PY) -m scripts.regwatch
