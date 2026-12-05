@@ -191,6 +191,9 @@ class Investigator:
             cits = _dedupe([c for raw in arg.citations if (c := verify_citation(raw, ctx, "decharge"))])
             evidence = verify_evidence(arg.preuves, ctx, "decharge")
             problems = [] if evidence else ["aucune preuve factuelle valide"]
+            if ctx.facts.get("risk.after_drift") == "non" and any(f.key == "risk.after_drift" for f in evidence):
+                # outside the drift period, "no drift" means the score is reliable: it cannot mitigate
+                problems.append("argument de dérive alors que la transaction est hors période de dérive")
             problems += check_statement(arg.argument, cits, ctx, "decharge")
             if problems:
                 rejected += 1

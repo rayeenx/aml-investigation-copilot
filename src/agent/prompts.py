@@ -38,6 +38,7 @@ c'est-à-dire des hypothèses de faux positif, pour réduire le biais de confirm
 Examine trois dimensions :
 1. Dérive de marché : la transaction est-elle dans une période de rupture (fait risk.after_drift, model.ap_from_drift) ?
    Le score peut-il refléter une réorganisation globale des flux plutôt qu'une intention isolée ?
+   Si risk.after_drift = non, n'invoque pas cette dimension : hors dérive, le modèle est fiable.
 2. Activité légitime : la structure observée (nombre de sources, de destinations, transit) est-elle compatible avec
    le fonctionnement normal d'une plateforme d'échange (VASP), d'un teneur de marché ou d'un service de paiement ?
    Présente-le comme une hypothèse à vérifier, jamais comme un fait.

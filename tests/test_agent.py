@@ -446,3 +446,23 @@ def test_export_markdown_and_pdf(app_cfg, retriever, tmp_path):
     assert "Article 4" in md and FAN_IN in md and report.provenance.run_id in md
     pdf = to_pdf(report, tmp_path / "r.pdf")
     assert pdf.read_bytes()[:4] == b"%PDF" and pdf.stat().st_size > 2000
+
+
+def test_drift_cannot_mitigate_outside_the_drift_period(app_cfg, retriever, tmp_path):
+    rt = {
+        "arguments": [
+            {
+                "argument": "Avant la dérive, le modèle est fiable.",
+                "force": "forte",
+                "preuves": ["risk.after_drift", "risk.time_step"],
+            },
+            {
+                "argument": "Aucune contrepartie à score élevé.",
+                "force": "moyenne",
+                "preuves": ["graph.n_high_risk_counterparties"],
+            },
+        ]
+    }
+    report = make_investigator(app_cfg, retriever, tmp_path, ScriptedLLM(GOOD_PROSECUTION, rt)).investigate(7)
+    assert [d.strength for d in report.discharges] == ["moyenne"]
+    assert any("hors période de dérive" in e.detail for e in report.guardrails)
