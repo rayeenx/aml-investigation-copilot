@@ -60,7 +60,9 @@ def review(
     todo = [r for r in requirements if r.impact == "fort"][:limit]
     for r in todo:
         if (hit := cache.get(_cache_key(r))) is not None:
-            r.llm_review = LLMReview(**hit)
+            # agreement is recomputed: the rules may have changed since the LLM answered
+            agrees = hit["theme"] == r.theme and hit["impact"] == r.impact
+            r.llm_review = LLMReview(**{**hit, "agrees_with_rules": agrees})
     pending = [r for r in todo if r.llm_review is None]
     reviewed = len(todo) - len(pending)
     rejected = 0

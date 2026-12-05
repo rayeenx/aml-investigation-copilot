@@ -76,7 +76,12 @@ THEME_RULES: list[tuple[str, str, re.Pattern]] = [
     (
         "surveillance_transactions",
         "T4",
-        re.compile(r"monitor|unusual|complex.{0,40}transactions|scrutin|transaction pattern", re.I),
+        # "monitor" alone also covers monitoring of policies (governance): require what is monitored
+        re.compile(
+            r"monitor(?:ing)?\s+(?:of\s+)?(?:the\s+)?(?:transactions?|business relationships?|accounts?|activit)|"
+            r"ongoing monitoring|transaction monitoring|unusual|complex.{0,40}transactions|scrutin|transaction pattern",
+            re.I,
+        ),
     ),
     (
         "kyc_vigilance",
@@ -142,9 +147,9 @@ def _modal(sentence: str, eu: bool) -> tuple[Modality, int] | None:
     m = re.search(rf"\b{word}(\s+not)?\b", sentence)
     if not m:
         return None
-    if m.group(1):
-        return "interdiction", m.start()
-    return ("obligation" if eu else "recommandation"), m.start()
+    if not eu:  # FATF guidance is never binding, "should not" included
+        return "recommandation", m.start()
+    return ("interdiction" if m.group(1) else "obligation"), m.start()
 
 
 _TRANSPOSE = re.compile(r"Member States shall (?:require|ensure that|provide that)\s+(.{0,120})")
@@ -175,13 +180,23 @@ def entities_of(sentence: str, modal_pos: int) -> tuple[str | None, list[str], s
     return subject, [label for *_, label in found], how
 
 
+_LIST_START = re.compile(r":\s*\(?(?:a|i|1)\)")
+
+
 def classify_theme(sentence: str, section: str) -> tuple[str, str]:
-    for theme, rule, pattern in THEME_RULES:
-        if pattern.search(sentence):
-            return theme, f"{rule} : mot-clé « {pattern.search(sentence).group(0)} » dans la phrase"
-    for theme, rule, pattern in THEME_RULES:  # fall back on the article / section title
-        if pattern.search(section):
-            return theme, f"{rule}b : mot-clé « {pattern.search(section).group(0)} » dans le titre"
+    """First matching rule on the main clause, then on the whole sentence, then on the article title.
+
+    The main clause is the text before an enumerated list ("... in the following circumstances: (a) ..."),
+    so that one list item (e.g. "(e) when there is a suspicion") does not decide the theme of the article.
+    """
+    m = _LIST_START.search(sentence)
+    places = [("la proposition principale", sentence[: m.start()])] if m else []
+    places += [("la phrase", sentence), ("le titre", section)]
+    for where, text in places:
+        for theme, rule, pattern in THEME_RULES:
+            if hit := pattern.search(text):
+                suffix = "b" if where == "le titre" else ""
+                return theme, f"{rule}{suffix} : mot-clé « {hit.group(0)} » dans {where}"
     return "autre", "T0 : aucun mot-clé thématique"
 
 

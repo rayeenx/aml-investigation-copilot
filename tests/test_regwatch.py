@@ -208,3 +208,32 @@ def test_llm_review_never_overrides_rules_and_checks_numbers(tmp_path):
     fresh = reqs()
     review(fresh, llm, tmp_path / "cache.jsonl", limit=1)
     assert llm.calls == calls and fresh[0].llm_review is not None  # served from the cache
+
+
+def test_rule_fixes_found_by_the_llm_second_opinion():
+    # FATF "should not" stays a (non-binding) recommendation
+    fatf = extract_requirements(
+        [chunk("fatf-va-rba-2021:p7:2", "VASPs should not be exempted from the travel rule requirements at all.", "p")],
+        CorpusInfo([]),
+    )[0]
+    assert fatf.modality == "recommandation" and fatf.impact != "fort"
+    # the main clause decides, not one item of the enumerated list
+    cdd = (
+        "Obliged entities shall apply customer due diligence measures in the following circumstances: "
+        "(a) when establishing a business relationship; (b) when there is a suspicion of money laundering."
+    )
+    assert classify_theme(cdd, "x")[0] == "kyc_vigilance"
+    # monitoring of policies is governance, monitoring of transactions is surveillance
+    gov = (
+        "Obliged entities shall obtain approval from their senior management for the policies and procedures "
+        "and shall monitor and enhance them."
+    )
+    assert classify_theme(gov, "x")[0] == "gouvernance_controle_interne"
+    assert (
+        classify_theme("Obliged entities shall monitor the transactions of the customer.", "x")[0]
+        == "surveillance_transactions"
+    )
+    assert (
+        classify_theme("They shall perform transaction monitoring on a risk basis.", "x")[0]
+        == "surveillance_transactions"
+    )
