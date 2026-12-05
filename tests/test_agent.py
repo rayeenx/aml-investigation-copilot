@@ -21,10 +21,8 @@ from src.agent.schemas import (
     LLMCitation,
     VerifiedCitation,
 )
-from src.config import AgentConfig, RecommendationConfig, RiskConfig, load_config
-from src.rag.retriever import HybridRetriever
+from src.config import RecommendationConfig, RiskConfig
 from src.risk.schemas import BehaviourStatement, GraphDescriptors, RiskReport, RiskScore, ShapContribution
-from tests.conftest import FakeEncoder, OverlapReranker
 
 # Synthetic test values (not results of the project)
 PERF = {"ap_test": 0.7, "ap_before_drift": 0.9, "ap_from_drift": 0.05}
@@ -110,30 +108,6 @@ def make_risk_report(
         retrieval_queries=[b.query_en for b in behaviour if b.query_en],
         caveats=["Les pas de temps durent environ deux semaines.", "Les 165 caractéristiques sont anonymes."],
     )
-
-
-@pytest.fixture
-def app_cfg():
-    cfg = load_config()
-    cfg.agent = AgentConfig(
-        passages_per_query=1,
-        max_passages=3,
-        min_passages=1,
-        legal_queries=["large cash deposits immediate wire transfers abroad"],
-        legal_passages_per_query=1,
-        red_team_queries=["mixing tumbling services obscure flow"],
-        red_team_passages_per_query=1,
-        min_extract_chars=20,
-        max_attempts=2,
-    )
-    cfg.recommendation = RecommendationConfig()
-    cfg.risk = RiskConfig()
-    return cfg
-
-
-@pytest.fixture
-def retriever(vector_index, retrieval_cfg):
-    return HybridRetriever(vector_index, FakeEncoder(), OverlapReranker(), retrieval_cfg)
 
 
 def make_investigator(app_cfg, retriever, tmp_path, llm, report=None):

@@ -104,6 +104,10 @@ class RecommendationConfig(BaseModel):
     escalate_min_charges: int = 2
 
 
+class DemoConfig(BaseModel):
+    reveal_ground_truth: bool = False
+
+
 class LoggingConfig(BaseModel):
     level: str = "INFO"
 
@@ -119,6 +123,7 @@ class AppConfig(BaseModel):
     risk: RiskConfig = RiskConfig()
     agent: AgentConfig = AgentConfig()
     recommendation: RecommendationConfig = RecommendationConfig()
+    demo: DemoConfig = DemoConfig()
     logging: LoggingConfig = LoggingConfig()
 
 

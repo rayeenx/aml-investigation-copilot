@@ -6,9 +6,10 @@ import re
 import numpy as np
 import pytest
 
-from src.config import ChunkingConfig, RetrievalConfig
+from src.config import AgentConfig, ChunkingConfig, RecommendationConfig, RetrievalConfig, RiskConfig, load_config
 from src.rag.chunking import index_text
 from src.rag.index import VectorIndex
+from src.rag.retriever import HybridRetriever
 from src.rag.schemas import Chunk, SourceDocument
 
 _WORD = re.compile(r"[a-z]+")
@@ -74,3 +75,58 @@ def vector_index(corpus: list[Chunk]) -> VectorIndex:
 @pytest.fixture
 def retrieval_cfg() -> RetrievalConfig:
     return RetrievalConfig(vector_top_k=5, bm25_top_k=5, rrf_k=60, rerank_top_n=5, final_top_k=3)
+
+
+# ---------------------------------------------------------------- agents / API (phases 4-6)
+@pytest.fixture
+def app_cfg():
+    cfg = load_config()
+    cfg.agent = AgentConfig(
+        passages_per_query=1,
+        max_passages=3,
+        min_passages=1,
+        legal_queries=["large cash deposits immediate wire transfers abroad"],
+        legal_passages_per_query=1,
+        red_team_queries=["mixing tumbling services obscure flow"],
+        red_team_passages_per_query=1,
+        min_extract_chars=20,
+        max_attempts=2,
+    )
+    cfg.recommendation = RecommendationConfig()
+    cfg.risk = RiskConfig()
+    return cfg
+
+
+@pytest.fixture
+def retriever(vector_index, retrieval_cfg):
+    return HybridRetriever(vector_index, FakeEncoder(), OverlapReranker(), retrieval_cfg)
+
+
+@pytest.fixture
+def client(app_cfg, retriever, tmp_path):
+    """FastAPI TestClient wired to fake services (imports are lazy: the api extra is optional)."""
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+
+    from src.api.app import Services, app, get_services
+
+    app_cfg = app_cfg.model_copy(deep=True)
+    app_cfg.paths.audit_log = tmp_path / "audit.jsonl"
+    app_cfg.paths.regwatch_dir = tmp_path / "regwatch"
+    from tests.test_agent import (
+        GOOD_PROSECUTION,
+        GOOD_RED_TEAM,
+        FakeScorer,
+        ScriptedLLM,
+        make_investigator,
+        make_risk_report,
+    )
+
+    svc = Services(app_cfg)
+    inv = make_investigator(app_cfg, retriever, tmp_path, ScriptedLLM(GOOD_PROSECUTION, GOOD_RED_TEAM))
+    svc.__dict__["investigator"] = inv  # cached_property override
+    svc.__dict__["scorer"] = FakeScorer(make_risk_report())
+    svc.ground_truth = lambda tx: "licite"
+    app.dependency_overrides[get_services] = lambda: svc
+    yield TestClient(app), svc
+    app.dependency_overrides.clear()

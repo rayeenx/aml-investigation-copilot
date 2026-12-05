@@ -99,5 +99,10 @@ recommendation:
   escalate_min_charges: 2       # ...or with this many verified charges whatever the score
   # below both: "classer"
 
+demo:
+  # GET /demo/ground-truth/{tx_id} lets the UI reveal the Elliptic label AFTER a report (demo only).
+  # The agents never call it; set to false outside a demo.
+  reveal_ground_truth: true
+
 logging:
   level: INFO
