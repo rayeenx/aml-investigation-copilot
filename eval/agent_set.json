@@ -1,0 +1,298 @@
+{
+  "seed": 7,
+  "items": [
+    {
+      "tx_id": 12782051,
+      "stratum": "sans_motif_avant_derive_illicite",
+      "time_step": 41,
+      "label": "illicite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 148612078,
+      "stratum": "sans_motif_avant_derive_illicite",
+      "time_step": 39,
+      "label": "illicite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 200675377,
+      "stratum": "sans_motif_avant_derive_licite",
+      "time_step": 36,
+      "label": "licite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 114464849,
+      "stratum": "sans_motif_avant_derive_licite",
+      "time_step": 38,
+      "label": "licite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 158362959,
+      "stratum": "sans_motif_derive_illicite",
+      "time_step": 49,
+      "label": "illicite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 216053734,
+      "stratum": "sans_motif_derive_licite",
+      "time_step": 44,
+      "label": "licite",
+      "patterns": [],
+      "expected_refusal_without_llm": true
+    },
+    {
+      "tx_id": 12780252,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 41,
+      "label": "illicite",
+      "patterns": [
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 116052901,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 38,
+      "label": "illicite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 40467500,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 38,
+      "label": "illicite",
+      "patterns": [
+        "pass_through",
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 107782289,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 40,
+      "label": "illicite",
+      "patterns": [
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 12830017,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 38,
+      "label": "illicite",
+      "patterns": [
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 13735016,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 37,
+      "label": "illicite",
+      "patterns": [
+        "many_sources"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 97387433,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 40,
+      "label": "illicite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 71990384,
+      "stratum": "motif_avant_derive_illicite",
+      "time_step": 42,
+      "label": "illicite",
+      "patterns": [
+        "pass_through",
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 149567173,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 39,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 200621661,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 36,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 201008307,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 36,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 64203116,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 35,
+      "label": "licite",
+      "patterns": [
+        "many_sources"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 116110047,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 38,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 12980465,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 41,
+      "label": "licite",
+      "patterns": [
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 148847516,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 39,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 96945447,
+      "stratum": "motif_avant_derive_licite",
+      "time_step": 40,
+      "label": "licite",
+      "patterns": [
+        "pass_through",
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 75078587,
+      "stratum": "motif_derive_illicite",
+      "time_step": 46,
+      "label": "illicite",
+      "patterns": [
+        "many_sources",
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 106001186,
+      "stratum": "motif_derive_illicite",
+      "time_step": 44,
+      "label": "illicite",
+      "patterns": [
+        "many_sources",
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 94336035,
+      "stratum": "motif_derive_illicite",
+      "time_step": 43,
+      "label": "illicite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 105859984,
+      "stratum": "motif_derive_licite",
+      "time_step": 44,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 164839778,
+      "stratum": "motif_derive_licite",
+      "time_step": 45,
+      "label": "licite",
+      "patterns": [
+        "high_risk_counterparties"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 94245377,
+      "stratum": "motif_derive_licite",
+      "time_step": 43,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 390420209,
+      "stratum": "motif_entrainement_illicite",
+      "time_step": 17,
+      "label": "illicite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    },
+    {
+      "tx_id": 372980230,
+      "stratum": "motif_entrainement_licite",
+      "time_step": 22,
+      "label": "licite",
+      "patterns": [
+        "pass_through"
+      ],
+      "expected_refusal_without_llm": false
+    }
+  ]
+}
