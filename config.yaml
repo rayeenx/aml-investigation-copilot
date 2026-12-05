@@ -7,6 +7,9 @@ paths:
   processed_dir: data/processed
   index_dir: data/index
   manifest_file: data/raw/manifest.json
+  audit_log: data/audit/investigations.jsonl   # append-only, hash-chained (src/agent/audit.py)
+  reports_dir: data/reports                    # exported investigation reports (md / pdf / json)
+  regwatch_dir: data/regwatch                  # extracted requirements + dashboard data
   elliptic_cache_dir: data/elliptic   # built by scripts/prepare_elliptic.py from ELLIPTIC_DIR + LGBM_MODEL_PATH
 
 download:
@@ -48,8 +51,11 @@ retrieval:
 llm:
   # Model id is NOT here: it comes from GROQ_MODEL in .env
   temperature: 0.0
-  max_tokens: 1500
-  timeout_s: 60
+  # gpt-oss reasons before answering and reasoning tokens count against max_tokens
+  max_tokens: 4000
+  timeout_s: 120
+  max_retries: 6            # 429 (8k tokens/min on the free tier) and 5xx are retried with back-off
+  reasoning_effort: medium  # low | medium | high (gpt-oss); empty to omit
 
 risk:
   # Temporal split of the Elliptic model (Weber et al. 2019 convention): the model was trained on
@@ -65,6 +71,33 @@ risk:
   top_contributions: 8          # SHAP contributions reported per transaction
   high_risk_percentile: 95      # a counterparty is "high risk" when its score exceeds this percentile of train-period scores
   fan_percentile: 99            # in/out-degree above this graph percentile = "many sources" / "many destinations"
+
+agent:
+  passages_per_query: 3     # top passages kept per behaviour query
+  max_passages: 7           # passages shown to the prosecution agent (token budget)
+  min_passages: 2           # fewer distinct passages -> refusal without calling the LLM
+  # Always searched, so that the note can point to the legal framework of the next step
+  legal_queries:
+    - "obliged entities shall report suspicious transactions to the FIU"
+  legal_passages_per_query: 2
+  # Extra passages for the Red Team (limits of red flags, legitimate VASP activity)
+  red_team_queries:
+    - "red flag indicators do not necessarily indicate criminal activity and should be assessed in context"
+    - "legitimate business activity of virtual asset service providers such as exchanges and payment processors"
+  red_team_passages_per_query: 2
+  max_charges: 5
+  max_discharges: 5
+  min_valid_charges: 1      # fewer verified charges -> refusal ("sources insuffisantes")
+  min_extract_chars: 20     # a quoted extract shorter than this does not prove anything
+  max_attempts: 2           # 1 retry when the LLM output is not valid JSON / schema
+
+# Deterministic triage rules (src/agent/policy.py). The LLM never sets the recommendation.
+recommendation:
+  str_min_percentile: 99.0      # "déclaration de soupçon à étudier" needs a score above this training percentile...
+  str_min_charges: 2            # ...at least this many verified charges, no drift and no strong mitigating argument
+  escalate_min_percentile: 95.0 # otherwise "escalader" above this percentile...
+  escalate_min_charges: 2       # ...or with this many verified charges whatever the score
+  # below both: "classer"
 
 logging:
   level: INFO

@@ -2,15 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
+from src.provenance import git_commit
 
-from src.config import PROJECT_ROOT
-
-
-def git_commit() -> str | None:
-    try:
-        return subprocess.run(
-            ["git", "rev-parse", "--short", "HEAD"], cwd=PROJECT_ROOT, capture_output=True, text=True, check=True
-        ).stdout.strip()
-    except (OSError, subprocess.CalledProcessError):
-        return None
+__all__ = ["git_commit"]

@@ -20,7 +20,10 @@ class PathsConfig(BaseModel):
     processed_dir: Path
     index_dir: Path
     manifest_file: Path
-    elliptic_cache_dir: Path
+    audit_log: Path = Path("data/audit/investigations.jsonl")
+    reports_dir: Path = Path("data/reports")
+    regwatch_dir: Path = Path("data/regwatch")
+    elliptic_cache_dir: Path = Path("data/elliptic")
 
     def resolved(self, root: Path) -> PathsConfig:
         """Return a copy with every relative path anchored at ``root``."""
@@ -63,8 +66,10 @@ class RetrievalConfig(BaseModel):
 
 class LLMConfig(BaseModel):
     temperature: float = 0.0
-    max_tokens: int = 1500
-    timeout_s: int = 60
+    max_tokens: int = 4000
+    timeout_s: int = 120
+    max_retries: int = 6
+    reasoning_effort: str = ""
 
 
 class RiskConfig(BaseModel):
@@ -75,6 +80,28 @@ class RiskConfig(BaseModel):
     top_contributions: int = Field(8, gt=0)
     high_risk_percentile: float = Field(95, gt=0, lt=100)
     fan_percentile: float = Field(99, gt=0, lt=100)
+
+
+class AgentConfig(BaseModel):
+    passages_per_query: int = Field(3, gt=0)
+    max_passages: int = Field(7, gt=0)
+    min_passages: int = Field(2, ge=0)
+    legal_queries: list[str] = []
+    legal_passages_per_query: int = Field(2, gt=0)
+    red_team_queries: list[str] = []
+    red_team_passages_per_query: int = Field(2, gt=0)
+    max_charges: int = Field(5, gt=0)
+    max_discharges: int = Field(5, gt=0)
+    min_valid_charges: int = Field(1, ge=1)
+    min_extract_chars: int = Field(20, gt=0)
+    max_attempts: int = Field(2, ge=1)
+
+
+class RecommendationConfig(BaseModel):
+    str_min_percentile: float = 99.0
+    str_min_charges: int = 2
+    escalate_min_percentile: float = 95.0
+    escalate_min_charges: int = 2
 
 
 class LoggingConfig(BaseModel):
@@ -90,6 +117,8 @@ class AppConfig(BaseModel):
     retrieval: RetrievalConfig = RetrievalConfig()
     llm: LLMConfig = LLMConfig()
     risk: RiskConfig = RiskConfig()
+    agent: AgentConfig = AgentConfig()
+    recommendation: RecommendationConfig = RecommendationConfig()
     logging: LoggingConfig = LoggingConfig()
 
 
