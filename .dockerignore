@@ -1,0 +1,17 @@
+# Secrets and data never go into an image (.env is passed at runtime, data/ is mounted)
+.env
+data/
+docs/
+.git/
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.pdf
+*.pkl
+*.pt
+eval/cassettes/
+eval/review/
+tests/

@@ -1,0 +1,32 @@
+# docker compose up --build      ->  UI http://localhost:8501   API http://localhost:8000/docs
+#
+# Prerequisites on the host (see README): data/ built by the scripts (index, Elliptic cache,
+# regulatory watch) and a .env file with GROQ_API_KEY / GROQ_MODEL. Neither is baked into the images.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data            # index, Elliptic cache, audit log, reports, regulatory watch
+      - hf-cache:/app/.cache/hf     # embedding model downloaded once
+    ports:
+      - "8000:8000"
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  hf-cache:
